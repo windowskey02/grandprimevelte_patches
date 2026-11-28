@@ -1,0 +1,13 @@
+diff --git a/jni/fmr/Android.mk b/jni/fmr/Android.mk
+index b685b68..fa09683 100644
+--- a/jni/fmr/Android.mk
++++ b/jni/fmr/Android.mk
+@@ -32,6 +32,8 @@ LOCAL_SHARED_LIBRARIES := \
+ 
+ LOCAL_MODULE := libfmjni
+ 
++ifneq ($(BOARD_USES_MRVL_HARDWARE),true)
+ ifneq ($(BOARD_USES_QCOM_HARDWARE),true)
+ include $(BUILD_SHARED_LIBRARY)
+ endif
++endif

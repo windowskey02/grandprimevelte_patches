@@ -1,0 +1,58 @@
+diff --git a/include/ui/GraphicBuffer.h b/include/ui/GraphicBuffer.h
+index 3e127a1..69e8e30 100644
+--- a/include/ui/GraphicBuffer.h
++++ b/include/ui/GraphicBuffer.h
+@@ -72,9 +72,11 @@ public:
+ 
+     GraphicBuffer();
+ 
++    GraphicBuffer(uint32_t inWidth, uint32_t inHeight, PixelFormat inFormat,
++            uint32_t inUsage);
+     // creates w * h buffer
+     GraphicBuffer(uint32_t inWidth, uint32_t inHeight, PixelFormat inFormat,
+-            uint32_t inUsage, std::string requestorName = "<Unknown>");
++            uint32_t inUsage, std::string requestorName);
+ 
+     // create a buffer from an existing handle
+     GraphicBuffer(uint32_t inWidth, uint32_t inHeight, PixelFormat inFormat,
+diff --git a/libs/ui/GraphicBuffer.cpp b/libs/ui/GraphicBuffer.cpp
+index df31d5f..a3a1778 100644
+--- a/libs/ui/GraphicBuffer.cpp
++++ b/libs/ui/GraphicBuffer.cpp
+@@ -53,6 +53,21 @@ GraphicBuffer::GraphicBuffer()
+     handle = NULL;
+ }
+ 
++GraphicBuffer::GraphicBuffer(uint32_t inWidth, uint32_t inHeight, PixelFormat inFormat, uint32_t inUsage)
++	: BASE(), mOwner(ownData), mBufferMapper(GraphicBufferMapper::get()),
++	mInitCheck(NO_ERROR), mId(getUniqueId()), mGenerationNumber(0)
++{
++    width  =
++    height =
++    stride =
++    format =
++    usage  = 0;
++    handle = NULL;
++    std::string requestorName = "<Unknown>";
++    mInitCheck = initSize(inWidth, inHeight, inFormat, inUsage,
++            std::move(requestorName));
++}
++
+ GraphicBuffer::GraphicBuffer(uint32_t inWidth, uint32_t inHeight,
+         PixelFormat inFormat, uint32_t inUsage, std::string requestorName)
+     : BASE(), mOwner(ownData), mBufferMapper(GraphicBufferMapper::get()),
+diff --git a/services/surfaceflinger/SurfaceFlinger_hwc1.cpp b/services/surfaceflinger/SurfaceFlinger_hwc1.cpp
+index e0b2d55..71aa2f5 100644
+--- a/services/surfaceflinger/SurfaceFlinger_hwc1.cpp
++++ b/services/surfaceflinger/SurfaceFlinger_hwc1.cpp
+@@ -200,6 +200,10 @@ SurfaceFlinger::SurfaceFlinger()
+     mUseHwcVirtualDisplays = !atoi(value);
+     ALOGI_IF(!mUseHwcVirtualDisplays, "Disabling HWC virtual displays");
+ 
++    property_get("ro.sf.disable_hwc", value, "0");
++    mDebugDisableHWC = atoi(value);
++    ALOGI_IF(mDebugDisableHWC, "Disabling HWC overlays");
++
+     // we store the value as orientation:
+     // 90 -> 1, 180 -> 2, 270 -> 3
+     mHardwareRotation = property_get_int32("ro.sf.hwrotation", 0) / 90;

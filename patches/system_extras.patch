@@ -1,0 +1,14 @@
+diff --git a/mkimage/Android.mk b/mkimage/Android.mk
+index 84ad518..85351d5 100644
+--- a/mkimage/Android.mk
++++ b/mkimage/Android.mk
+@@ -1,3 +1,4 @@
++ifneq ($(BOARD_PROVIDES_MKIMAGE),true)
+ LOCAL_PATH:= $(call my-dir)
+ include $(CLEAR_VARS)
+ 
+@@ -6,3 +7,4 @@ LOCAL_MODULE_TAGS := optional
+ LOCAL_MODULE := mkimage
+ 
+ include $(BUILD_HOST_EXECUTABLE)
++endif
